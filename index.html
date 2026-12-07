@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>genug geklickt</title>
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        img {
+            width: 50vw; /* 50% der Fensterbreite -> ergibt automatisch 25% Abstand links & rechts */
+            height: auto;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <img src="click.gif" 
+         alt="Klick-Animation" 
+         title="Der grüne Statuspunkt in Teams ist im Grunde ein modernes Kunstwerk über die Illusion von Produktivität.">
+
+    <script>
+        let wakeLock = null;
+
+        async function requestWakeLock() {
+            try {
+                if ('wakeLock' in navigator) {
+                    wakeLock = await navigator.wakeLock.request('screen');
+                }
+            } catch (err) {
+                // Fallback oder stiller Fehlschlag, falls der Browser eine Interaktion erzwingt
+                console.warn('Wake Lock konnte nicht automatisch aktiviert werden:', err);
+            }
+        }
+
+        // Aktiviert den Wake Lock direkt beim Laden der Seite (funktioniert in Firefox oft ohne Klick)
+        document.addEventListener('DOMContentLoaded', requestWakeLock);
+
+        // Reaktiviert den Wake Lock, falls man kurz den Tab wechselt und wieder zurückkehrt
+        document.addEventListener('visibilitychange', () => {
+            if (wakeLock !== null && document.visibilityState === 'visible') {
+                requestWakeLock();
+            }
+        });
+
+        // Sicherheitsnetz: Falls Firefox es doch blockiert, greift der Wake Lock beim ersten versehentlichen Klick
+        document.addEventListener('click', () => {
+            if (!wakeLock) requestWakeLock();
+        }, { once: true });
+    </script>
+
+</body>
+</html>
